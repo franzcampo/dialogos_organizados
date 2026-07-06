@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Diálogos Organizados · DEE-DO's-DA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@400;600;700&family=Space+Grotesk:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#11162a;
+    --ink-2:#171e38;
+    --parchment:#efe7d8;
+    --parchment-dim:#b8ae99;
+    --brass:#d6a24a;
+    --brass-dim:#8a6a34;
+    --line:#2a3358;
+    --ok:#7fae82;
+    --radius:10px;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:radial-gradient(1200px 800px at 15% -10%, #1c2547 0%, var(--ink) 55%);
+    color:var(--parchment);
+    font-family:'Space Grotesk', sans-serif;
+    min-height:100vh;
+  }
+  header{
+    padding:2.6rem 2rem 1.4rem;
+    max-width:1100px;
+    margin:0 auto;
+  }
+  header .eyebrow{
+    font-family:'IBM Plex Mono', monospace;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    font-size:.72rem;
+    color:var(--brass);
+  }
+  h1{
+    font-family:'Fraunces', serif;
+    font-weight:700;
+    font-size:2.1rem;
+    margin:.35rem 0 .5rem;
+  }
+  header p{
+    max-width:640px;
+    color:var(--parchment-dim);
+    line-height:1.55;
+    font-size:.95rem;
+  }
+  main{
+    max-width:1100px;
+    margin:0 auto;
+    padding:0 2rem 4rem;
+    display:grid;
+    grid-template-columns:300px 1fr;
+    gap:1.5rem;
+  }
+  @media (max-width: 860px){ main{ grid-template-columns:1fr; } }
+
+  .panel{
+    background:linear-gradient(180deg, var(--ink-2), #131a34);
+    border:1px solid var(--line);
+    border-radius:var(--radius);
+    padding:1.3rem;
+  }
+  .panel h2{
+    font-family:'Fraunces', serif;
+    font-size:1rem;
+    margin:0 0 1rem;
+    color:var(--brass);
+  }
+  label{
+    display:block;
+    font-size:.75rem;
+    color:var(--parchment-dim);
+    margin:.9rem 0 .3rem;
+  }
+  input, textarea{
+    width:100%;
+    background:#0c1226;
+    border:1px solid var(--line);
+    color:var(--parchment);
+    border-radius:6px;
+    padding:.55rem .65rem;
+    font-family:'IBM Plex Mono', monospace;
+    font-size:.85rem;
+  }
+  textarea{ min-height:64px; resize:vertical; }
+  input:focus, textarea:focus{ outline:2px solid var(--brass); outline-offset:1px; }
+  .hint{ font-size:.72rem; color:var(--parchment-dim); margin-top:.25rem; line-height:1.4; }
+
+  button{
+    margin-top:1.4rem;
+    width:100%;
+    background:var(--brass);
+    color:#1c1404;
+    border:none;
+    border-radius:8px;
+    padding:.7rem 1rem;
+    font-family:'Space Grotesk', sans-serif;
+    font-weight:600;
+    font-size:.9rem;
+    cursor:pointer;
+    transition:transform .1s ease, filter .15s ease;
+  }
+  button:hover{ filter:brightness(1.08); }
+  button:active{ transform:translateY(1px); }
+  button:disabled{ opacity:.55; cursor:progress; }
+
+  .error{ color:#e08585; font-size:.8rem; margin-top:.7rem; display:none; }
+
+  .stat-row{
+    display:flex;
+    gap:.7rem;
+    flex-wrap:wrap;
+    margin-bottom:1.2rem;
+  }
+  .stat{
+    background:#0c1226;
+    border:1px solid var(--line);
+    border-radius:8px;
+    padding:.6rem .9rem;
+    flex:1;
+    min-width:120px;
+  }
+  .stat .n{ font-family:'Fraunces', serif; font-size:1.4rem; color:var(--brass); }
+  .stat .label{ font-size:.68rem; color:var(--parchment-dim); text-transform:uppercase; letter-spacing:.08em; }
+
+  .round-tabs{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.4rem;
+    margin-bottom:1.1rem;
+  }
+  .round-tabs button{
+    margin:0;
+    width:auto;
+    padding:.35rem .7rem;
+    background:transparent;
+    border:1px solid var(--line);
+    color:var(--parchment-dim);
+    font-size:.78rem;
+    font-weight:500;
+    border-radius:20px;
+  }
+  .round-tabs button.active{
+    background:var(--brass);
+    color:#1c1404;
+    border-color:var(--brass);
+  }
+
+  .round-view{ display:grid; grid-template-columns:1fr 1fr; gap:1.4rem; }
+  @media (max-width: 700px){ .round-view{ grid-template-columns:1fr; } }
+
+  table{ width:100%; border-collapse:collapse; font-family:'IBM Plex Mono', monospace; font-size:.8rem; }
+  th, td{ text-align:left; padding:.35rem .5rem; border-bottom:1px solid var(--line); }
+  th{ color:var(--brass); font-weight:500; }
+  .rest{ color:var(--parchment-dim); font-style:italic; }
+
+  svg{ width:100%; height:auto; }
+  .diagram-caption{ font-size:.72rem; color:var(--parchment-dim); margin-top:.5rem; }
+
+  .empty{
+    color:var(--parchment-dim);
+    font-size:.85rem;
+    padding:2.5rem 1rem;
+    text-align:center;
+    border:1px dashed var(--line);
+    border-radius:var(--radius);
+  }
+
+  footer{
+    max-width:1100px;
+    margin:0 auto;
+    padding:0 2rem 3rem;
+    color:var(--parchment-dim);
+    font-size:.75rem;
+    line-height:1.5;
+  }
+  footer code{ color:var(--brass); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="eyebrow">Prototipo · Tesis DEE-DO's-DA, sección 2.6.4</div>
+  <h1>Diálogos Organizados</h1>
+  <p>
+    Genera, ronda a ronda, qué jugador debe dialogar con quién dentro de un
+    grupo, minimizando la formación de "polos" ideológicos: en cada ronda
+    se prioriza emparejar a quien aún no ha dialogado con nadie más, y entre
+    varias opciones se elige la de mayor distancia ideológica según el
+    Diagrama de Diálogos.
+  </p>
+</header>
+
+<main>
+  <section class="panel">
+    <h2>Configuración del grupo</h2>
+
+    <label for="n">Número de jugadores</label>
+    <input id="n" type="number" min="2" max="60" value="8" />
+
+    <label for="rondas">Número de rondas <span style="color:var(--parchment-dim)">(opcional)</span></label>
+    <input id="rondas" type="number" min="1" max="200" placeholder="regla por defecto de la tesis" />
+    <div class="hint" id="rondas-hint"></div>
+
+    <label for="estados">Estados de Individuo <span style="color:var(--parchment-dim)">(opcional)</span></label>
+    <textarea id="estados" placeholder='{"1": 2, "2": 2}'></textarea>
+    <div class="hint">JSON jugador → estado (0 Planeación, 1 Operación, 2 Realización). Los de mayor estado tienen precedencia para dialogar entre sí.</div>
+
+    <label for="nombres">Nombres <span style="color:var(--parchment-dim)">(opcional)</span></label>
+    <textarea id="nombres" placeholder='{"1": "Tatiana", "2": "Fritz"}'></textarea>
+    <div class="hint">JSON jugador → nombre, solo para mostrar en la tabla.</div>
+
+    <button id="generar">Generar Matriz de Diálogos</button>
+    <div class="error" id="error"></div>
+  </section>
+
+  <section id="resultados">
+    <div class="empty">Configura el grupo y presiona «Generar Matriz de Diálogos».</div>
+  </section>
+</main>
+
+<footer>
+  Endpoint: <code>POST /api/dialogos-organizados/matriz</code> ·
+  Implementación del algoritmo en <code>app/algorithm.py</code>. Este
+  prototipo cubre únicamente el algoritmo de Diálogos Organizados; no
+  incluye autenticación, gestión de proyectos ni integraciones externas.
+</footer>
+
+<script>
+const PLAYER_COLORS = ["#d6a24a","#7fae82","#e08585","#8ab6d6","#c893d9","#e0b95a","#7fc9c4","#d68a6a","#9aa8d6","#c4d97a"];
+
+function colorFor(id){ return PLAYER_COLORS[(id-1) % PLAYER_COLORS.length]; }
+
+async function fetchDefaultRounds(n){
+  if(!n || n < 2) return;
+  try{
+    const r = await fetch(`/api/dialogos-organizados/rondas-por-defecto/${n}`);
+    if(!r.ok) return;
+    const data = await r.json();
+    document.getElementById('rondas-hint').textContent =
+      `Por defecto para ${n} jugadores: ${data.rondas_recomendadas} rondas.`;
+  }catch(e){ /* silencioso */ }
+}
+
+document.getElementById('n').addEventListener('input', (e)=>{
+  fetchDefaultRounds(parseInt(e.target.value, 10));
+});
+fetchDefaultRounds(8);
+
+function parseJsonMapOrNull(text){
+  const t = text.trim();
+  if(!t) return null;
+  try{
+    const parsed = JSON.parse(t);
+    const out = {};
+    for(const k in parsed){ out[parseInt(k,10)] = parsed[k]; }
+    return out;
+  }catch(e){
+    throw new Error("JSON inválido: " + e.message);
+  }
+}
+
+function buildDiagramSVG(playerCount, roundMap, names){
+  const size = 360, cx = size/2, cy = size/2, r = size*0.36, nodeR = 16;
+  const positions = {};
+  for(let i=1;i<=playerCount;i++){
+    const angle = (i-1) / playerCount * 2*Math.PI - Math.PI/2;
+    positions[i] = [cx + r*Math.cos(angle), cy + r*Math.sin(angle)];
+  }
+  let lines = "";
+  const drawn = new Set();
+  for(const [pStr, partner] of Object.entries(roundMap)){
+    const p = parseInt(pStr, 10);
+    if(partner === null || partner === undefined) continue;
+    const key = [Math.min(p,partner), Math.max(p,partner)].join('-');
+    if(drawn.has(key)) continue;
+    drawn.add(key);
+    const [x1,y1] = positions[p], [x2,y2] = positions[partner];
+    lines += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="var(--brass, #d6a24a)" stroke-width="2" stroke-linecap="round" opacity="0.85" />`;
+  }
+  let nodes = "";
+  for(let i=1;i<=playerCount;i++){
+    const [x,y] = positions[i];
+    const label = (names && names[i]) ? names[i] : i;
+    const resting = (roundMap[i] === null || roundMap[i] === undefined);
+    nodes += `
+      <circle cx="${x}" cy="${y}" r="${nodeR}" fill="${resting ? '#2a3358' : colorFor(i)}" stroke="#11162a" stroke-width="2"/>
+      <text x="${x}" y="${y+4}" text-anchor="middle" font-size="10" font-family="IBM Plex Mono, monospace" fill="${resting ? '#b8ae99' : '#11162a'}" font-weight="600">${String(label).slice(0,3)}</text>
+    `;
+  }
+  return `<svg viewBox="0 0 ${size} ${size}" xmlns="http://www.w3.org/2000/svg">${lines}${nodes}</svg>`;
+}
+
+function renderResults(data){
+  const container = document.getElementById('resultados');
+  const names = data.nombres || null;
+
+  let html = `
+    <div class="stat-row">
+      <div class="stat"><div class="n">${data.n_jugadores}</div><div class="label">Jugadores</div></div>
+      <div class="stat"><div class="n">${data.num_rondas}</div><div class="label">Rondas</div></div>
+      <div class="stat"><div class="n">${data.cobertura.parejas_realizadas}/${data.cobertura.parejas_posibles}</div><div class="label">Parejas cubiertas</div></div>
+      <div class="stat"><div class="n">${data.cobertura.cobertura_pct}%</div><div class="label">Cobertura</div></div>
+    </div>
+    <div class="round-tabs" id="tabs"></div>
+    <div class="round-view">
+      <div class="panel">
+        <h2>Parejas de la ronda</h2>
+        <table><thead><tr><th>Jugador</th><th>Dialoga con</th></tr></thead><tbody id="tabla-body"></tbody></table>
+      </div>
+      <div class="panel">
+        <h2>Diagrama de Diálogos</h2>
+        <div id="diagrama"></div>
+        <div class="diagram-caption">Cada línea representa un diálogo de esta ronda. Los nodos oscuros descansan (grupo impar).</div>
+      </div>
+    </div>
+  `;
+  container.innerHTML = html;
+
+  const tabs = document.getElementById('tabs');
+  const tablaBody = document.getElementById('tabla-body');
+  const diagrama = document.getElementById('diagrama');
+
+  function showRound(idx){
+    [...tabs.children].forEach((b,i)=> b.classList.toggle('active', i===idx));
+    const roundMap = data.rondas[idx];
+    tablaBody.innerHTML = Object.entries(roundMap).map(([p, partner])=>{
+      const pName = names && names[p] ? `${names[p]} (${p})` : p;
+      if(partner === null){
+        return `<tr><td>${pName}</td><td class="rest">descansa esta ronda</td></tr>`;
+      }
+      const partnerName = names && names[partner] ? `${names[partner]} (${partner})` : partner;
+      return `<tr><td>${pName}</td><td>${partnerName}</td></tr>`;
+    }).join('');
+    diagrama.innerHTML = buildDiagramSVG(data.n_jugadores, roundMap, names);
+  }
+
+  data.rondas.forEach((_, idx)=>{
+    const b = document.createElement('button');
+    b.textContent = `Ronda ${idx+1}`;
+    b.addEventListener('click', ()=> showRound(idx));
+    tabs.appendChild(b);
+  });
+  showRound(0);
+}
+
+document.getElementById('generar').addEventListener('click', async ()=>{
+  const errorBox = document.getElementById('error');
+  errorBox.style.display = 'none';
+  const btn = document.getElementById('generar');
+
+  const n = parseInt(document.getElementById('n').value, 10);
+  const rondasRaw = document.getElementById('rondas').value.trim();
+  const num_rondas = rondasRaw ? parseInt(rondasRaw, 10) : null;
+
+  let estados_individuo, nombres;
+  try{
+    estados_individuo = parseJsonMapOrNull(document.getElementById('estados').value);
+    nombres = parseJsonMapOrNull(document.getElementById('nombres').value);
+  }catch(e){
+    errorBox.textContent = e.message;
+    errorBox.style.display = 'block';
+    return;
+  }
+
+  btn.disabled = true;
+  btn.textContent = 'Generando…';
+  try{
+    const resp = await fetch('/api/dialogos-organizados/matriz', {
+      method: 'POST',
+      headers: {'Content-Type': 'application/json'},
+      body: JSON.stringify({ n_jugadores: n, num_rondas, estados_individuo, nombres })
+    });
+    if(!resp.ok){
+      const errData = await resp.json().catch(()=>({detail: resp.statusText}));
+      throw new Error(typeof errData.detail === 'string' ? errData.detail : JSON.stringify(errData.detail));
+    }
+    const data = await resp.json();
+    renderResults(data);
+  }catch(e){
+    errorBox.textContent = e.message;
+    errorBox.style.display = 'block';
+  }finally{
+    btn.disabled = false;
+    btn.textContent = 'Generar Matriz de Diálogos';
+  }
+});
+</script>
+</body>
+</html>
